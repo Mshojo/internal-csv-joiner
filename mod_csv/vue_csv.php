@@ -96,12 +96,25 @@ class vueCsv
                 }
 
                 echo "<label for='col_fichier_$i'>Choisir colonne de jointure pour <strong>" . htmlspecialchars($display_name) . "</strong> :</label>";
+              
                 echo "<select name='col_fichier_$i' id='col_fichier_$i' required>";
                 echo "<option value=''>-- Choisir une colonne --</option>";
                 foreach ($headers as $col) {
                     echo "<option value='" . htmlspecialchars($col) . "'>" . htmlspecialchars($col) . "</option>";
                 }
                 echo "</select><br>";
+
+                  if($i != 0 && $i != count($list_csv)-1){
+                echo count($list_csv).": ICIIIII";
+
+                echo "<select name='col_fichier_v2_$i' id='col_fichier_$i' required>";
+                echo "<option value=''>-- Choisir une colonne --</option>";
+                 foreach ($headers as $col) {
+                    echo "<option value='" . htmlspecialchars($col) . "'>" . htmlspecialchars($col) . "</option>";
+                }
+                echo "</select><br>";
+
+                }
             } else {
                 // Si pas jointure ou fichier > 2, pas de menu
                 echo "<h2>Fichier : " . htmlspecialchars($display_name) . "</h2>";
