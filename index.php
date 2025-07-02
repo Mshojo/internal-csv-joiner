@@ -2,6 +2,7 @@
 session_start();
 include "vue_generique.php";
 include "site.php";
+include "connexion.php";
 
 $site = new Site();
 
@@ -16,8 +17,8 @@ session_destroy();
 
 ?>
 <script>
-let isNavigatingAway = false;
-
+//let isNavigatingAway = false;
+/*
 window.addEventListener('click', () => {
   isNavigatingAway = true;
 });
@@ -31,5 +32,5 @@ window.addEventListener('beforeunload', function () {
     
   ?>
 });
-
+*/
 </script>

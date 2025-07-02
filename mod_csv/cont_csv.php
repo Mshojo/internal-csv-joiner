@@ -24,7 +24,13 @@ class ContCsv {
             case "fileDeleteBySession": 
                 $this->controllerFileBySession();
             break;
-            
+            case "loadFileInBd": // <-- ajout ici
+                $this->controllerLoadFileInBd();
+                break;
+            case "jointure": // <-- ajout ici
+                echo "uiefoz";
+                $this->jointureSql();
+                break;
             default:
                 // Optionnel: afficher une erreur ou la vue par défaut
                 $this->controller_vue_upload();
@@ -44,6 +50,17 @@ class ContCsv {
 
      public function controllerFileBySession() {
         return $this->modele->deleteFilePerUser();
+    }
+
+      public function jointureSql() {
+        return $this->modele->jointureSql();
+    }
+
+    public function controllerLoadFileInBd() {
+    $this->modele->load_file_in_bd();
+    // Redirection ou vue de confirmation
+    header("Location: index.php?module=csv");
+    exit;
     }
 }
 ?>

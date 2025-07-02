@@ -1,8 +1,12 @@
 <?php 
-
-class ModeleCsv {
+class ModeleCsv{
 
     private $dir = 'csv_stockage/';
+    
+    public function __construct() {
+        Connexion::initConnexion();
+        $this->bdd = Connexion::getBdd();
+    }
 
     public function liste_fichier_csv_par_user(){
         $session_id = session_id(); 
@@ -44,24 +48,46 @@ class ModeleCsv {
         return [$headers, $rows];
     }
 
-    private function jointureInterne($table1, $table2, $col1, $col2) {
-        $result = [];
-        $index2 = [];
-        foreach ($table2 as $r2) {
-            $val = $r2[$col2];
-            $index2[$val][] = $r2;
-        }
+ private function jointureInterne($table1, $table2, $cols1, $cols2) {
+    $result = [];
+    $index2 = [];
 
-        foreach ($table1 as $r1) {
-            $val = $r1[$col1];
-            if (isset($index2[$val])) {
-                foreach ($index2[$val] as $r2) {
-                    $result[] = array_merge($r1, $r2);
-                }
+    // Construire l’index sur table2
+    foreach ($table2 as $r2) {
+        $val = $this->buildCompositeKey($r2, $cols2);
+        $index2[$val][] = $r2;
+    }
+
+    // Pour chaque ligne de table1, on tente la jointure
+    foreach ($table1 as $r1) {
+        $val = $this->buildCompositeKey($r1, $cols1);
+        if (isset($index2[$val])) {
+            foreach ($index2[$val] as $r2) {
+                $result[] = array_merge($r1, $r2);
             }
         }
-        return $result;
     }
+
+    return $result;
+}
+
+
+private function buildCompositeKey($row, $cols) {
+    if (!is_array($cols)) {
+        $cols = [$cols];
+    }
+
+    $keyParts = [];
+    foreach ($cols as $col) {
+$col = trim($col);
+$keyParts[] = isset($row[$col]) ? trim($row[$col]) : '';
+    }
+
+    $key = implode('___', $keyParts);
+    // DEBUG
+    echo "<pre>KEY: " . $key . "</pre>";
+    return $key;
+}
 
     // Fonction publique pour faire la jointure et retourner le CSV en string
 public function faireJointureEtRetournerCSV(array $colsJointure, array $colonnesASupprimer = []) {
@@ -80,7 +106,9 @@ public function faireJointureEtRetournerCSV(array $colsJointure, array $colonnes
     // On itère à partir du deuxième fichier
     for ($i = 1; $i < count($files); $i++) {
         list($headers2, $table2) = $this->lireCSV($this->dir . $files[$i]);
-        $result = $this->jointureInterne($result, $table2, $colsJointure[$i - 1], $colsJointure[$i]);
+$colsGauche = $colsJointure[$i - 1];
+$colsDroite = $colsJointure[$i];
+$result = $this->jointureInterne($result, $table2, $colsGauche, $colsDroite);
     }
 
     // Préparer toutes les colonnes du résultat (unique)
@@ -125,6 +153,11 @@ public function faireJointureEtRetournerCSV(array $colsJointure, array $colonnes
             }
         }
     }
+    echo $result;
+if (empty($result)) {
+    echo "Aucune correspondance trouvée entre les fichiers selon les colonnes de jointure choisies.";
+    exit;
+}
 
     return $count;
 }
@@ -143,5 +176,74 @@ public function deleteFilePerUser(){
     }
 
 }
+
+public function load_file_in_bd() {
+    $files = $this->liste_fichier_csv_par_user();
+    $session_id = session_id();
+    $dir = $this->dir;
+    $pdo = $this->bdd;
+
+    foreach ($files as $file) {
+        $filePath = $dir . $file;
+        if (!file_exists($filePath)) continue;
+
+        $handle = fopen($filePath, "r");
+        if (!$handle) continue;
+
+        $headers = fgetcsv($handle, 1000, ";");
+        if (!$headers) continue;
+
+        // Nom de table sans session ID
+        $tableName = preg_replace('/[^a-zA-Z0-9_]/', '_', strtolower(str_replace($session_id . '_', '', pathinfo($file, PATHINFO_FILENAME))));
+        $tableName = substr($tableName, 0, 64);
+
+        // Supprimer table existante
+        $pdo->exec("DROP TABLE IF EXISTS `$tableName`");
+
+        // Créer table
+        $cols = [];
+        foreach ($headers as $col) {
+            $colClean = preg_replace('/[^a-zA-Z0-9_]/', '_', strtolower($col));
+            $cols[] = "`$colClean` TEXT";
+        }
+
+        $sql = "CREATE TABLE `$tableName` (" . implode(", ", $cols) . ")";
+        $pdo->exec($sql);
+
+        // Préparer insert
+        $insertCols = array_map(function ($col) {
+            return "`" . preg_replace('/[^a-zA-Z0-9_]/', '_', strtolower($col)) . "`";
+        }, $headers);
+        $placeholders = implode(",", array_fill(0, count($headers), "?"));
+        $insertSQL = "INSERT INTO `$tableName` (" . implode(",", $insertCols) . ") VALUES ($placeholders)";
+        $stmt = $pdo->prepare($insertSQL);
+
+        while (($row = fgetcsv($handle, 1000, ";")) !== false) {
+            $stmt->execute($row);
+        }
+
+        fclose($handle);
+    }
+}
+public function jointureSql(array $jointure = []) {
+foreach ($_POST['tables'] as $i => $nomFichier) {
+    $key = "col_fichier_$i";
+    echo "Fichier : $nomFichier<br>";
+
+    if (isset($_POST[$key])) {
+        $cols = $_POST[$key];
+        if (is_array($cols)) {
+            foreach ($cols as $j => $c) {
+                echo "  Colonne $j : $c<br>";
+            }
+        } else {
+            echo "  Colonne : $cols<br>";
+        }
+    }
+}
+
+
+}
+
 
 }
