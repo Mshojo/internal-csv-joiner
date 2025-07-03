@@ -28,7 +28,6 @@ class ContCsv {
                 $this->controllerLoadFileInBd();
                 break;
             case "jointure": // <-- ajout ici
-                echo "uiefoz";
                 $this->jointureSql();
                 break;
             default:
@@ -53,7 +52,7 @@ class ContCsv {
     }
 
       public function jointureSql() {
-        return $this->modele->jointureSql();
+        return $this->modele->executerJointureEtTelechargerCSV();
     }
 
     public function controllerLoadFileInBd() {

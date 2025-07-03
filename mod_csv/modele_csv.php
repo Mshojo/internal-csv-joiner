@@ -153,7 +153,7 @@ $result = $this->jointureInterne($result, $table2, $colsGauche, $colsDroite);
             }
         }
     }
-    echo $result;
+    //echo $result;
 if (empty($result)) {
     echo "Aucune correspondance trouvée entre les fichiers selon les colonnes de jointure choisies.";
     exit;
@@ -225,24 +225,69 @@ public function load_file_in_bd() {
         fclose($handle);
     }
 }
-public function jointureSql(array $jointure = []) {
-foreach ($_POST['tables'] as $i => $nomFichier) {
-    $key = "col_fichier_$i";
-    echo "Fichier : $nomFichier<br>";
+public function executerJointureEtTelechargerCSV() {
+    $dir = 'csv_stockage/';
+    $tables = $_POST['tables'];
+    $table_aliases = [];
+    $selects = [];
+    $sql = "";
 
-    if (isset($_POST[$key])) {
-        $cols = $_POST[$key];
-        if (is_array($cols)) {
-            foreach ($cols as $j => $c) {
-                echo "  Colonne $j : $c<br>";
+    foreach ($tables as $i => $fileName) {
+        $tableName = preg_replace('/[^a-zA-Z0-9_]/', '_', strtolower(str_replace(session_id() . '_', '', pathinfo($fileName, PATHINFO_FILENAME))));
+        $filePath = $dir . session_id() . '_' . $fileName;
+
+        if (($handle = fopen($filePath, "r")) !== false) {
+            $headers = fgetcsv($handle, 1000, ";");
+            fclose($handle);
+
+            $safeHeaders = array_map(function ($h) {
+                return preg_replace('/[^a-zA-Z0-9_]/', '_', $h);
+            }, $headers);
+
+            foreach ($safeHeaders as $col) {
+                $selects[] = "$tableName.`$col`";
             }
-        } else {
-            echo "  Colonne : $cols<br>";
+
+            $table_aliases[] = $tableName;
         }
     }
-}
 
+    $sql .= "SELECT " . implode(", ", $selects) . " FROM " . $table_aliases[0];
 
+    for ($i = 1; $i < count($table_aliases); $i++) {
+        $leftTable = $table_aliases[$i - 1];
+        $rightTable = $table_aliases[$i];
+
+        $colLeft = $_POST["col_fichier_" . ($i - 1)];
+        $colRight = $_POST["col_fichier_" . $i];
+
+        if (is_array($colLeft)) $colLeft = $colLeft[1] ?? $colLeft[0];
+        if (is_array($colRight)) $colRight = $colRight[0];
+
+        $colLeft = preg_replace('/[^a-zA-Z0-9_]/', '_', $colLeft);
+        $colRight = preg_replace('/[^a-zA-Z0-9_]/', '_', $colRight);
+
+        $sql .= " JOIN $rightTable ON $leftTable.`$colLeft` = $rightTable.`$colRight`";
+    }
+//    echo $sql;
+    // Exécute la requête
+    $stmt = $this->bdd->query($sql);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Forcer téléchargement CSV
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="jointure_result.csv"');
+
+    $output = fopen('php://output', 'w');
+    if (count($rows) > 0) {
+        fputcsv($output, array_keys($rows[0]), ';');
+        foreach ($rows as $row) {
+            fputcsv($output, $row, ';');
+        }
+    }
+    
+    fclose($output);
+    exit; // Très important pour ne rien afficher après
+    
 }
 
 

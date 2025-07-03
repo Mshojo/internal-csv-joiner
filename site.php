@@ -8,7 +8,6 @@ class Site extends VueGenerique{
         if ($utilisateur_trouve) {
         // Génère un ID unique (ex: UUID simplifié ou ID de BDD)
         $session_id = session_id(); // Identifiant unique de session
-        echo "Connexion réussie. ID utilisateur : " . session_id();
         } else {
          echo "Identifiants incorrects.";
         }
@@ -34,7 +33,6 @@ class Site extends VueGenerique{
 
         $module = new $moduleClass();
         ob_start();        
-        echo  "<br>".$this->module;
 
         $module->exec();
         $contenuModule = ob_get_clean();
