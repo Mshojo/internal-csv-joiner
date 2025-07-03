@@ -9,9 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
             th.setAttribute("data-col", colIndex);
 
             th.addEventListener("click", function () {
-                const isSelected = selectedCols.has(colIndex);
-
-                if (isSelected) {
+                if (selectedCols.has(colIndex)) {
                     selectedCols.delete(colIndex);
                     th.classList.remove("selected");
                     th.style.backgroundColor = "";
@@ -21,7 +19,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         td.style.backgroundColor = "";
                         td.style.color = "";
                     });
-
                 } else {
                     selectedCols.add(colIndex);
                     th.classList.add("selected");
@@ -36,8 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
-        // Assigne aussi les index aux <td>
-        const rows = table.querySelectorAll("tbody tr");
+        const rows = table.querySelectorAll("tr:not(:first-child)");
         rows.forEach(row => {
             const cells = row.querySelectorAll("td");
             cells.forEach((cell, index) => {
@@ -46,19 +42,23 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // Bouton de téléchargement
     const downloadButton = document.getElementById("downloadBtn");
     if (downloadButton) {
         downloadButton.addEventListener("click", function () {
             const colonnesExclues = new Set();
-            const ths = document.querySelectorAll("th.selected");
-            ths.forEach(th => {
+            document.querySelectorAll("th.selected").forEach(th => {
                 colonnesExclues.add(th.textContent.trim());
             });
 
-            document.getElementById("colonnes_exclues").value = JSON.stringify([...colonnesExclues]);
-            document.getElementById("joinForm").submit();
+            const hiddenInput = document.getElementById("colonnes_exclues");
+            if (hiddenInput) {
+                hiddenInput.value = JSON.stringify([...colonnesExclues]);
+            }
+
+            const form = document.getElementById("joinForm");
+            if (form) {
+                form.submit();
+            }
         });
     }
 });
-

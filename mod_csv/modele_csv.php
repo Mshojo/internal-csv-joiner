@@ -228,6 +228,9 @@ public function load_file_in_bd() {
 public function executerJointureEtTelechargerCSV() {
     $dir = 'csv_stockage/';
     $tables = $_POST['tables'];
+   
+    $colonnesExclues = json_decode($_POST['colonnes_exclues'], true); // true pour obtenir un tableau associatif
+     //echo $colonnesExclues;
     $table_aliases = [];
     $selects = [];
     $sql = "";
@@ -245,7 +248,9 @@ public function executerJointureEtTelechargerCSV() {
             }, $headers);
 
             foreach ($safeHeaders as $col) {
+                if(!in_array($col, $colonnesExclues)){
                 $selects[] = "$tableName.`$col`";
+                }
             }
 
             $table_aliases[] = $tableName;

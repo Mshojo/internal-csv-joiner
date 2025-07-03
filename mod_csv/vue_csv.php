@@ -10,6 +10,7 @@ class vueCsv
         <head>
             <meta charset="UTF-8">
             <script src="scriptJs/script.js"></script>
+            <link rel="stylesheet" href="../style/styles.css">
             <title>Mairie de Nanterre éditeur CSV</title>
             <link rel="icon" href="ressources/logo_Ville-de-Nanterre_bleu.jpg" type="image/jpg">
             <style>
@@ -24,6 +25,7 @@ class vueCsv
         </head>
         <body>
 
+        <!-- Formulaire d'import simple -->
         <form action="csv_file_processing/verif_file.php" method="POST" enctype="multipart/form-data">
             <input type="file" id="file_1" name="file_1" accept=".csv, text/csv" required />
             <br><br>
@@ -39,7 +41,9 @@ class vueCsv
             $canDoJoin = count($list_csv) >= 2;
 
             if ($canDoJoin) {
-                echo '<form method="POST" action="index.php?module=csv&action=jointure">';
+                // Formulaire pour la jointure avec id et champ caché unique
+                echo '<form id="joinForm" method="POST" action="index.php?module=csv&action=jointure">';
+                echo '<input type="hidden" name="colonnes_exclues" id="colonnes_exclues" value="">';
             }
 
             echo "<div class='table-container'>";
@@ -98,7 +102,6 @@ class vueCsv
                     echo "<table class='csv-table'>";
                     if (($handle = fopen($filePath, "r")) !== false) {
                         $firstLine = true;
-                        echo "<input type='hidden' name='colonnes_exclues' id='colonnes_exclues' value=''>";
                         while (($data = fgetcsv($handle, 1000, ";")) !== false) {
                             echo "<tr>";
                             foreach ($data as $index => $cell) {
@@ -124,8 +127,8 @@ class vueCsv
             echo "</div>"; // .table-container
 
             if ($canDoJoin) {
-                echo "<button type='submit'>Télécharger CSV après jointure</button>";
-                echo '</form>';
+                echo "<button type='button' id='downloadBtn'>Télécharger CSV après jointure</button>";
+                echo "</form>";
             }
         } else {
             echo "<p>Aucun fichier à afficher.</p>";
