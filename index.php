@@ -17,6 +17,8 @@ session_destroy();
 
 ?>
 <script>
+
+//efface les fichier dans le serveur, apres une fermeture de l'onglet
 let isNavigatingAway = false;
 
 window.addEventListener('click', () => {
