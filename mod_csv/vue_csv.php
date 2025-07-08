@@ -10,7 +10,7 @@ class vueCsv
         <head>
             <meta charset="UTF-8">
             <script src="scriptJs/script.js"></script>
-            <link rel="stylesheet" href="../style/styles.css">
+            <link rel="stylesheet" href="style\style.css">
             <title>Mairie de Nanterre éditeur CSV</title>
             <link rel="icon" href="ressources/logo_Ville-de-Nanterre_bleu.jpg" type="image/jpg">
             <style>

@@ -17,8 +17,8 @@ session_destroy();
 
 ?>
 <script>
-//let isNavigatingAway = false;
-/*
+let isNavigatingAway = false;
+
 window.addEventListener('click', () => {
   isNavigatingAway = true;
 });
@@ -32,5 +32,5 @@ window.addEventListener('beforeunload', function () {
     
   ?>
 });
-*/
+
 </script>
