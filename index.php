@@ -10,15 +10,13 @@ $vueGenerique = new VueGenerique();
 
 $site->exec();
 
-$contenu = $vueGenerique->getAffichage(); // Tampon vidé, contenu récupéré dans la variable
+$contenu = $vueGenerique->getAffichage(); 
 echo $contenu;
 
-session_destroy();
 
 ?>
 <script>
 
-//efface les fichier dans le serveur, apres une fermeture de l'onglet
 let isNavigatingAway = false;
 
 window.addEventListener('click', () => {
@@ -26,7 +24,6 @@ window.addEventListener('click', () => {
 });
 
 window.addEventListener('beforeunload', function () {
-  // Si l'utilisateur n'a pas cliqué sur un lien ou bouton, on suppose une fermeture
   if (!isNavigatingAway) {
     navigator.sendBeacon('index.php?module=csv&action=fileDeleteBySession');
   }

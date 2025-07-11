@@ -18,9 +18,8 @@ if(strtolower($extension) != "csv"){
 
 
 
-// Déplacement du fichier uploadé
             if (move_uploaded_file($_FILES['file_1']['tmp_name'], $uploadFile)) {
-                //header("Location: ../../../index.php?module=ressource&action=insertionfile&file=" . urlencode($pathFile) . "&idProjet=" . $idProjet . '&filename=' . $fileName . '&miseEnAvant=' . $miseEnAvant . '&lienVideo=' . urlencode($lienVideo));
+
                 header("Location: ../index.php?module=csv&action=loadFileInBd");
                 exit;
             } else {
